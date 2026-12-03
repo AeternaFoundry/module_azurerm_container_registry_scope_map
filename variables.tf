@@ -20,6 +20,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.container_registry_scope_maps : (
+        (can(regex("^[a-zA-Z0-9\\-]+$", v.name))) && (length(v.name) >= 5 && length(v.name) <= 49)
+      )
+    ])
+    error_message = "all of: alpha numeric characters and hyphens only are allowed; must be between 5 and 49 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.container_registry_scope_maps : (
         v.description == null || (length(v.description) >= 1 && length(v.description) <= 256)
       )
     ])
@@ -52,11 +60,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.container_registry_scope_maps : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.container_registry_scope_maps : (
+        (can(regex("^[a-zA-Z0-9]+$", v.container_registry_name))) && (length(v.container_registry_name) >= 5 && length(v.container_registry_name) <= 50)
+      )
+    ])
+    error_message = "all of: alpha numeric characters only are allowed; must be between 5 and 50 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.container_registry_scope_maps : (
         alltrue([for x in v.actions : length(x) > 0])
       )
     ])
     error_message = "must not be empty"
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
